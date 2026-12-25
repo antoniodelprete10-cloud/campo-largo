@@ -1,0 +1,16 @@
+id;Nome;Breve;Anno;Quando;Rotta;Colore;Da
+pci;Pci;Pci;1921;1921;sin;#b3202a;
+dc;Dc;Dc;1943;1943;dc;#5b87c7;
+rad;Partito radicale;Radicali;1955;1955,9;rad;#e08a1e;
+verdi;Verdi;Verdi;1990;1990,9;verdi;#3f9a48;
+prc;Rifondazione;Prc;1991;1991,9;prc;#8f1720;pci
+pds;Pds;Pds;1991;1991,1;sin;#c9302f;pci
+ppi;Ppi;Ppi;1994;1994,05;dc;#5b87c7;dc
+ulivo;L'Ulivo;Ulivo;1995;1995,2;ulivo;#7c8f3a;
+ds;Ds;Ds;1998;1998,1;sin;#d6423a;pds
+ri;Radicali italiani;Rad. it.;2001;2001,5;rad;#e08a1e;rad
+marg;Margherita;Margher.;2002;2002,2;dc;#6fa3d8;ppi
+pdn;Pd;Pd;2007;2007,8;pd;#d8232a;ds,marg
+sel;Sel;Sel;2009;2009,1;prc;#b3202a;prc
+si;Sinistra italiana;Sin. it.;2017;2017,1;prc;#c9302f;sel
+ev;Europa Verde;Eur. Verde;2021;2021,5;verdi;#3f9a48;verdi

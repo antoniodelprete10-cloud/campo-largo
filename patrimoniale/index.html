@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patrimoniale, le soglie a confronto – Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="../assets/radar.js"></script>
+<script>var DATA="../data/",LOGHI={"pd": "../loghi/pd.png", "m5s": "../loghi/m5s.png", "avs": "../loghi/avs.png", "iv": "../loghi/iv.png", "europa": "../loghi/europa.png", "civico": "../loghi/civico.png", "piuuno": "../loghi/piuuno.png"};</script>
+</head><body>
+<main class="radar">
+<header>
+<h1 class="r-title">Patrimoniale, la sintesi<br>si ferma a 30 milioni</h1>
+<p class="r-sub">Patrimonio netto oltre il quale scatta il prelievo, in milioni di euro</p>
+</header>
+<figure class="r-chart" id="patr"></figure>
+<p class="r-note">Dal programma comune è escluso il capitale produttivo d'impresa. Il Movimento 5 Stelle proponeva invece un prelievo sulle grandi attività finanziarie, titoli di Stato esclusi</p>
+<footer class="r-foot"><span>Fonte: programmi dei partiti, accordo del 22 dicembre 2026</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+  var R=Radar;
+  R.loadCSV(DATA+"patrimoniale.csv").then(function(rows){
+    var D=rows.map(function(r){return{id:r.id,n:r.Proposta,v:R.num(r.Soglia),a:r.Aliquote};});
+    var host=document.getElementById("patr"),tip=R.tooltip(host),clear=function(){};
+    R.dismissOutside(host,function(){tip.hide();clear();});
+    R.responsive(host,function(W,phase){
+      var nar=R.isNarrow(W),row=78,bh=24,H=row*D.length+26,x=d3.scaleLinear([0,130],[0,W]);
+      d3.select(host).select("svg").remove();
+      var svg=d3.select(host).insert("svg",".r-tip").attr("width",W).attr("height",H).attr("role","img").attr("aria-label",D.map(function(d){return d.n+": oltre "+R.fmt(d.v,d.v%1?1:0)+" milioni";}).join(", "));
+      var ax=svg.append("g").attr("class","grid");
+      [0,25,50,75,100,125].forEach(function(t){ax.append("line").attr("x1",x(t)+.5).attr("x2",x(t)+.5).attr("y1",0).attr("y2",row*3+4);
+        ax.append("text").attr("class","tick-label").attr("x",x(t)).attr("y",H-4).attr("text-anchor",t?"middle":"start").text(t);});
+      var g=svg.selectAll("g.mark").data(D).join("g").attr("class","mark");
+      g.each(function(d,i){var s=d3.select(this),y=i*row+36,c=d.id==="sintesi"?"var(--red)":"var(--blue)",big=d.v>=100,tx=big?x(d.v):x(d.v);
+        var t=s.append("text").attr("x",big?W:tx).attr("text-anchor",big?"end":"start").attr("y",y-10).style("font-size","14px").style("fill","var(--ink)").style("paint-order","stroke").style("stroke","var(--bg)").style("stroke-width","4px");
+        t.append("tspan").style("font-weight",700).text(d.n+" ");
+        t.append("tspan").style("font-weight",700).style("fill",c).text("oltre "+R.fmt(d.v,d.v%1?1:0)+" milioni");
+        var b=s.append("path").style("fill",c),w=W-x(d.v);
+        R.enter(b,phase,function(q){q.attr("d",R.barPathH(x(d.v),y,0,bh,2));},function(q){if(q.attrTween)q.attrTween("d",function(){return function(k){return R.barPathH(x(d.v),y,w*k,bh,2);};});else q.attr("d",R.barPathH(x(d.v),y,w,bh,2));});
+        if(!nar||!big)s.append("text").attr("x",x(d.v)+8).attr("y",y+bh/2).attr("dy",".35em").style("font-size",nar?"11px":"12px").style("font-weight",600).style("fill","#fff").text(d.a);
+        else s.append("text").attr("x",x(d.v)-6).attr("text-anchor","end").attr("y",y+bh/2).attr("dy",".35em").style("font-size","11px").style("fill","var(--ink-2)").text(d.a);
+      });
+      clear=function(){g.classed("is-dimmed",false);};
+      svg.append("g").selectAll("rect").data(D).join("rect").attr("class","hit").attr("width",W).attr("height",row).attr("y",function(d,i){return i*row;})
+        .on("pointerenter pointerdown",function(ev,d){g.classed("is-dimmed",function(q){return q!==d;});tip.show(R.tipHTML({title:d.n,value:R.fmt(d.v,d.v%1?1:0),unit:"milioni di euro",note:d.a}),W*.45,D.indexOf(d)*row+60);})
+        .on("pointerleave",function(ev){if(ev.pointerType==="mouse"){tip.hide();clear();}});
+    });
+  }).catch(function(e){R.fail("#patr",e);});
+})();
+</script>
+</body></html>

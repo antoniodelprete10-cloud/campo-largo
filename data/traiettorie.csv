@@ -1,0 +1,65 @@
+linea;nome;anno;posizione;voto;tipo
+ds;Pds;1994;3,00;20,4;stima
+ds;Ds;1999;3,00;21,1;misura
+ds;Ds;2002;3,14;16,6;misura
+ds;Ds;2006;2,71;18,7;misura
+ds;Ds;2007,8;3,19;18,7;stima
+marg;Ppi;1994;4,83;11,1;stima
+marg;Ppi;1999;4,83;5,8;misura
+marg;Margherita;2002;4,42;;misura
+marg;Margherita;2006;4,00;10,9;misura
+marg;Margherita;2007,8;3,19;10,9;stima
+dem;Democratici;1999;4,33;2,0;misura
+dem;Democratici;2002,2;4,42;2,0;stima
+pd;Pd;2007,8;3,19;33,2;stima
+pd;Pd;2010;3,22;34,0;misura
+pd;Pd;2014;3,57;25,4;misura
+pd;Pd;2019;3,21;18,8;misura
+pd;Pd;2024;2,93;19,0;misura
+pd;Pd;2026,98;2,93;19,0;stima
+prc;Rifondazione;1994;0,60;6,1;stima
+prc;Rifondazione;1999;0,60;8,6;misura
+prc;Rifondazione;2002;1,93;5,0;misura
+prc;Rifondazione;2006;1,29;5,7;misura
+prc;Rifondazione;2010;0,56;0,8;misura
+prc;Rifondazione;2014;0,29;2,3;misura
+pdci;Comunisti italiani;1998,8;0,60;2,0;stima
+pdci;Comunisti italiani;1999,6;2,17;2,0;misura
+pdci;Comunisti italiani;2006;0,86;2,3;misura
+pdci;Comunisti italiani;2010;0,80;0,8;misura
+sd;Sinistra democratica;2007,35;2,95;1,0;stima
+sd;Sinistra democratica;2008,2;2,14;1,0;stima
+sd;Sinistra democratica;2009,9;1,62;1,0;stima
+sel;Sel;2009,1;0,75;2,0;stima
+sel;Sel;2010;1,62;3,0;misura
+sel;Sel;2014;1,29;3,2;misura
+sel;Sinistra italiana;2019;1,44;3,4;misura
+sel;Sinistra italiana;2022,5;1,69;1,8;stima
+verdi;Verdi;1994;3,83;2,7;stima
+verdi;Verdi;1999;3,83;2,5;misura
+verdi;Verdi;2006;2,29;2,0;misura
+verdi;Verdi;2010;1,75;0,8;misura
+verdi;Europa Verde;2021;1,95;1,5;stima
+verdi;Europa Verde;2022,5;1,69;1,8;stima
+avs;Avs;2022,5;1,69;3,6;stima
+avs;Avs;2024;1,69;3,6;misura
+avs;Avs;2026,98;1,69;3,6;stima
+rad;Radicali;1994;4,60;3,5;stima
+rad;Radicali;1999;4,60;1,9;misura
+rad;Radicali;2006;3,83;1,1;misura
+rad;+Europa;2019;4,31;2,6;misura
+rad;+Europa;2024;4,33;2,8;misura
+rad;+Europa;2026,98;4,33;2,8;stima
+m5s;M5S;2009,75;4,67;3,0;stima
+m5s;M5S;2014;4,67;25,6;misura
+m5s;M5S;2019;4,78;33,3;misura
+m5s;M5S;2024;3,33;15,4;misura
+m5s;M5S;2026,98;3,33;15,4;stima
+iv;Italia Viva;2019,7;3,21;2,5;stima
+iv;Italia Viva;2021,2;4,43;2,5;stima
+iv;Italia Viva;2024;4,43;2,5;misura
+iv;Italia Viva;2026,98;4,43;2,5;stima
+civico;Progetto Civico;2025,8;3,95;1,2;stima
+civico;Progetto Civico;2026,98;3,95;1,2;stima
+piuuno;Più Uno;2026,45;3,65;1,0;stima
+piuuno;Più Uno;2026,98;3,65;1,0;stima

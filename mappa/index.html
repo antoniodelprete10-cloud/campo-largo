@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La geografia del campo largo – Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="../assets/radar.js"></script>
+<script>var DATA="../data/",LOGHI={"pd": "../loghi/pd.png", "m5s": "../loghi/m5s.png", "avs": "../loghi/avs.png", "iv": "../loghi/iv.png", "europa": "../loghi/europa.png", "civico": "../loghi/civico.png", "piuuno": "../loghi/piuuno.png"};</script>
+</head><body>
+<main class="radar">
+<header>
+<h1 class="r-title">Da Avs a Italia Viva,<br>la geografia del campo largo</h1>
+<p class="r-sub">Dove si collocano i sette partiti sugli assi sinistra-destra e cattolici-laici</p>
+</header>
+<figure class="r-chart" id="mappa"></figure>
+<p class="r-note">Sinistra-destra: giudizio medio dei politologi nel 2024, su una scala da 0 a 10 mostrata fino a 6,6. Per Progetto Civico e Più Uno, senza punteggio, è una stima Radar. Cattolici-laici: posizioni indicative assegnate da Radar in base a programmi, voti in Parlamento e cultura politica</p>
+<footer class="r-foot"><span>Fonte: Chapel Hill Expert Survey, programmi dei partiti, Camera dei deputati</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+  var R=Radar;
+  R.loadCSV(DATA+"mappa.csv").then(function(rows){
+    var d=rows.map(function(r){return{id:r.id,n:r.Partito,x:R.num(r.x),y:R.num(r.y),nota:r.Nota};});
+    var host=document.getElementById("mappa"),tip=R.tooltip(host),clear=function(){};
+    R.dismissOutside(host,function(){tip.hide();clear();});
+    R.responsive(host,function(W,phase){
+      var nar=R.isNarrow(W),H=nar?430:560,rad=nar?21:34,m={t:26,b:26,l:0,r:0};
+      var x=d3.scaleLinear([-4.2,1.6],[0,W]),y=d3.scaleLinear([5,-5],[m.t,H-m.b]);
+      d3.select(host).select("svg").remove();
+      var svg=d3.select(host).insert("svg",".r-tip").attr("width",W).attr("height",H).attr("role","img")
+        .attr("aria-label","Mappa a due assi: Avs è il partito più a sinistra, Italia Viva il più vicino al centro, Più Uno il più vicino all'area cattolica, +Europa il più laico");
+      svg.append("title").text("I partiti del campo largo sugli assi sinistra-destra e cattolici-laici");
+      // il campo: involucro morbido attorno ai partiti che hanno firmato
+      var hull=d3.polygonHull(d.filter(function(p){return p.id!=="europa";}).map(function(p){return[x(p.x),y(p.y)];}));
+      var campo=svg.append("path").attr("d","M"+hull.join("L")+"Z").style("fill","var(--blue-5)").style("stroke","var(--blue-5)")
+        .attr("stroke-width",rad*2+(nar?16:30)).attr("stroke-linejoin","round");
+      R.enter(campo,phase,function(s){s.style("opacity",0);},function(s){s.style("opacity",.32);});
+      var ax=svg.append("g");
+      ax.append("line").attr("x1",0).attr("x2",W).attr("y1",y(0)).attr("y2",y(0));
+      ax.append("line").attr("x1",x(0)).attr("x2",x(0)).attr("y1",m.t).attr("y2",H-m.b);
+      ax.selectAll("line").style("stroke","var(--grey-4)").attr("stroke-width",1);
+      function lab(t,px,py,a){svg.append("text").attr("class","series-label").attr("x",px).attr("y",py).attr("text-anchor",a).style("paint-order","stroke").style("stroke","var(--bg)").style("stroke-width","4px").text(t);}
+      lab("Cattolici",x(0),14,"middle");lab("Laici",x(0),H-6,"middle");
+      lab("Sinistra",0,y(0)-8,"start");lab("Destra",W,y(0)-8,"end");
+      // annotazione +Europa
+      var e=d.find(function(p){return p.id==="europa";}),an=svg.append("g").attr("class","anno");
+      var ex=x(e.x),ey=y(e.y),tx=ex+rad+(nar?14:40);
+      if(nar)tx=ex-rad-14;an.append("line").attr("x1",nar?ex-rad-4:ex+rad+5).attr("x2",nar?tx+4:tx-6).attr("y1",ey).attr("y2",ey);
+      var t=an.append("text").attr("text-anchor",nar?"end":"start").attr("x",tx).attr("y",ey-3);
+      t.append("tspan").attr("class","em").style("fill","var(--red)").text("Fuori dalla firma");
+      t.append("tspan").attr("x",tx).attr("dy",17).text(nar?"contesta il testo":"+Europa contesta il testo su Kiev");
+      R.enter(an,phase,function(s){s.style("opacity",0);},function(s){s.style("opacity",1);},R.DUR*.8);
+      var g=svg.append("g").selectAll("g").data(d).join("g").attr("class","mark").style("cursor","pointer");
+      g.append("circle").attr("r",rad+2).style("fill","#fff").style("stroke",function(p){return p.id==="europa"?"var(--red)":"var(--grey-4)";})
+        .attr("stroke-width",function(p){return p.id==="europa"?2:1;}).attr("stroke-dasharray",function(p){return p.id==="europa"?"5 3":null;});
+      g.each(function(p){var s=d3.select(this);
+        if(LOGHI[p.id])s.append("image").attr("href",LOGHI[p.id]).attr("x",-rad).attr("y",-rad).attr("width",rad*2).attr("height",rad*2);
+        else s.append("text").attr("text-anchor","middle").attr("dy",".35em").style("font-size",(nar?9:14)+"px").style("font-weight",700).style("fill","#1a1a1a").text(p.n);
+        s.append("text").attr("class","val-label").attr("text-anchor",p.id==="civico"?"start":"middle").attr("x",p.id==="civico"?rad+6:0).attr("y",p.id==="civico"?4:p.id==="piuuno"?-rad-7:rad+(nar?14:18)).style("font-size",nar?"11px":"12px").style("paint-order","stroke").style("stroke","var(--bg)").style("stroke-width","3px").text(LOGHI[p.id]?p.n:"");
+      });
+      var pos=function(p){return"translate("+x(p.x)+","+y(p.y)+")";},zero="translate("+x(0)+","+y(0)+")";
+      R.enter(g,phase,function(s){s.attr("transform",zero).style("opacity",0);},function(s){s.attr("transform",pos).style("opacity",1);});
+      clear=function(){g.classed("is-dimmed",false).style("opacity",null);};
+      g.on("pointerenter pointerdown",function(ev,p){g.style("opacity",null).classed("is-dimmed",function(q){return q!==p;});
+          tip.show(R.tipHTML({title:p.n,note:p.nota}),x(p.x)+rad,y(p.y));})
+       .on("pointerleave",function(ev){if(ev.pointerType==="mouse"){tip.hide();clear();}});
+    });
+  }).catch(function(e){R.fail("#mappa",e);});
+})();
+</script>
+</body></html>

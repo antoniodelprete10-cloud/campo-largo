@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quanto vale il campo largo nei sondaggi – Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="../assets/radar.js"></script>
+<script>var DATA="../data/",LOGHI={"pd": "../loghi/pd.png", "m5s": "../loghi/m5s.png", "avs": "../loghi/avs.png", "iv": "../loghi/iv.png", "europa": "../loghi/europa.png", "civico": "../loghi/civico.png", "piuuno": "../loghi/piuuno.png"};</script>
+</head><body>
+<main class="radar">
+<header>
+<h1 class="r-title">Il campo largo vale il 44,6%,<br>il Pd meno della metà</h1>
+<p class="r-sub">Intenzioni di voto alle elezioni politiche, media dei sondaggi pubblicata il 17 dicembre 2026, valori in percentuale</p>
+</header>
+<div class="r-big"><span class="r-big__num" id="sn">&nbsp;</span><span class="r-big__label" id="sl"></span></div>
+<figure class="r-chart" id="liste"><p class="r-chart__head">Le liste del campo largo</p></figure>
+<figure class="r-chart" id="coal"><p class="r-chart__head">Il confronto con il centrodestra</p></figure>
+<p class="r-note">Media ponderata di nove sondaggi di sette istituti, realizzati dal 3 al 16 dicembre, prima dell'accordo sul programma. La Supermedia non riporta un dato separato per Progetto Civico e Più Uno</p>
+<footer class="r-foot"><span>Fonte: Supermedia YouTrend per Agi</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+  var R=Radar;
+  Promise.all([R.loadCSV(DATA+"supermedia.csv"),R.loadCSV(DATA+"coalizioni.csv")]).then(function(res){
+    var L=res[0].map(function(r){return{id:r.id,n:r.Lista,v:R.num(r.Percentuale)};});
+    var C=res[1].map(function(r){return{n:r.Coalizione,v:R.num(r.Percentuale)};});
+    var eu=L.find(function(d){return d.id==="europa";}),cl=C[0],cd=C[1];
+    C=[cl,{n:"Senza +Europa",v:Math.round((cl.v-eu.v)*10)/10,sub:1},cd];
+    var p1=function(v){return R.fmt(v,1)+"%";};
+    d3.select("#sl").text("al campo largo, "+R.fmt(cl.v-cd.v,1)+" punti sopra il centrodestra. Senza +Europa il margine scende a "+R.fmt(C[1].v-cd.v,1));
+    var sn=d3.select("#sn");sn.text(p1(cl.v));if(!R.reduced)R.onFirstView(sn.node(),function(){R.countUp(sn,cl.v,p1,"play");});
+    function bars(id,data,o){
+      var host=document.getElementById(id),tip=R.tooltip(host),clear=function(){};
+      R.dismissOutside(host,function(){tip.hide();clear();});
+      R.responsive(host,function(W,phase){
+        var nar=R.isNarrow(W),lab=nar?122:168,row=o.logo?46:36,bh=22,H=row*data.length+4;
+        var x=d3.scaleLinear([0,o.max],[0,W-lab-56]);
+        d3.select(host).select("svg").remove();
+        var svg=d3.select(host).insert("svg",".r-tip").attr("width",W).attr("height",H).attr("role","img").attr("aria-label",data.map(function(d){return d.n+" "+p1(d.v);}).join(", "));
+        var yy=function(d){return data.indexOf(d)*row+(row-bh)/2;};
+        var g=svg.selectAll("g").data(data).join("g").attr("class","mark");
+        g.each(function(d){var s=d3.select(this),cy=yy(d)+bh/2;
+          if(o.logo){if(LOGHI[d.id]){s.append("circle").attr("cx",18).attr("cy",cy).attr("r",18).style("fill","#fff").style("stroke","var(--rule)");
+            s.append("image").attr("href",LOGHI[d.id]).attr("x",1).attr("y",cy-17).attr("width",34).attr("height",34);}}
+          s.append("text").attr("class","series-label").style("font-size",nar?"12px":"13px").attr("x",o.logo?44:0).attr("y",cy).attr("dy",".35em").text(nar&&d.id==="altri"?"Altri":d.n);
+          R.countUp(s.append("text").attr("class","val-label").style("font-size","13px").attr("x",lab+x(d.v)+7).attr("y",cy).attr("dy",".35em"),d.v,p1,phase);
+        });
+        var b=g.append("path").style("fill",function(d){return o.col(d);});
+        R.enter(b,phase,function(s){s.attr("d",function(d){return R.barPathH(lab,yy(d),0,bh,2);});},
+          function(s){if(s.attrTween)s.attrTween("d",function(d){return function(t){return R.barPathH(lab,yy(d),x(d.v)*t,bh,2);};});else s.attr("d",function(d){return R.barPathH(lab,yy(d),x(d.v),bh,2);});});
+        svg.append("line").attr("class","baseline").attr("x1",lab-.5).attr("x2",lab-.5).attr("y1",2).attr("y2",H-2);
+        clear=function(){g.classed("is-dimmed",false);};
+        svg.append("g").selectAll("rect").data(data).join("rect").attr("class","hit").attr("width",W).attr("height",row).attr("y",function(d,i){return i*row;})
+          .on("pointerenter pointerdown",function(ev,d){g.classed("is-dimmed",function(q){return q!==d;});tip.show(R.tipHTML(o.tip(d)),lab+x(d.v)*.6,yy(d)+34);})
+          .on("pointerleave",function(ev){if(ev.pointerType==="mouse"){tip.hide();clear();}});
+      });
+    }
+    bars("liste",L,{logo:1,max:L[0].v,col:function(d){return d.id==="europa"?"var(--red)":d.id==="altri"?"var(--grey)":"var(--blue)";},
+      tip:function(d){return{title:d.n,value:p1(d.v),rows:[["Peso nel campo largo",R.fmt(d.v/cl.v*100,0)+"%"]],note:d.id==="europa"?"Non firma il programma comune":null};}});
+    bars("coal",C,{max:cl.v,col:function(d){return d.sub?"var(--blue-4)":d===cd?"var(--grey)":"var(--blue)";},
+      tip:function(d){return{title:d.sub?"Campo largo senza +Europa":d.n,value:p1(d.v),note:d.sub?"Sottrazione aritmetica, non un sondaggio":null};}});
+  }).catch(function(e){R.fail("#liste",e);});
+})();
+</script>
+</body></html>
