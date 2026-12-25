@@ -34,6 +34,7 @@
         var t=s.append("text").attr("x",big?W:tx).attr("text-anchor",big?"end":"start").attr("y",y-10).style("font-size","14px").style("fill","var(--ink)").style("paint-order","stroke").style("stroke","var(--bg)").style("stroke-width","4px");
         t.append("tspan").style("font-weight",700).text(d.n+" ");
         t.append("tspan").style("font-weight",700).style("fill",c).text("oltre "+R.fmt(d.v,d.v%1?1:0)+" milioni");
+        if(!big&&tx+t.node().getComputedTextLength()>W)t.attr("x",W).attr("text-anchor","end");
         var b=s.append("path").style("fill",c),w=W-x(d.v);
         R.enter(b,phase,function(q){q.attr("d",R.barPathH(x(d.v),y,0,bh,2));},function(q){if(q.attrTween)q.attrTween("d",function(){return function(k){return R.barPathH(x(d.v),y,w*k,bh,2);};});else q.attr("d",R.barPathH(x(d.v),y,w,bh,2));});
         if(!nar||!big)s.append("text").attr("x",x(d.v)+8).attr("y",y+bh/2).attr("dy",".35em").style("font-size",nar?"11px":"12px").style("font-weight",600).style("fill","#fff").text(d.a);
